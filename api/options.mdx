@@ -1,0 +1,381 @@
+---
+title: Options
+description: Configuration options for useHotkeys hook
+---
+
+The `Options` type defines the configuration object you can pass to customize the behavior of the `useHotkeys` hook.
+
+## Type Definition
+
+```typescript
+type Options = {
+  enabled?: Trigger
+  enableOnFormTags?: readonly FormTags[] | boolean
+  enableOnContentEditable?: boolean
+  ignoreEventWhen?: (e: KeyboardEvent) => boolean
+  splitKey?: string
+  delimiter?: string
+  scopes?: Scopes
+  keyup?: boolean
+  keydown?: boolean
+  preventDefault?: Trigger
+  description?: string
+  document?: Document
+  ignoreModifiers?: boolean
+  eventListenerOptions?: EventListenerOptions
+  useKey?: boolean
+  sequenceTimeoutMs?: number
+  sequenceSplitKey?: string
+  metadata?: Record<string, unknown>
+}
+```
+
+## Parameters
+
+<ParamField path="enabled" type="Trigger" default="true">
+  Main setting that determines if the hotkey is enabled or not. Can be a boolean or a function that returns a boolean based on the keyboard and hotkeys event.
+  
+  <Expandable title="Trigger type">
+    ```typescript
+    type Trigger = boolean | ((keyboardEvent: KeyboardEvent, hotkeysEvent: HotkeysEvent) => boolean)
+    ```
+  </Expandable>
+
+  ```tsx
+  // Simple boolean
+  useHotkeys('ctrl+k', handleSearch, { enabled: true })
+
+  // Function based on event
+  useHotkeys('ctrl+k', handleSearch, {
+    enabled: (keyboardEvent, hotkeysEvent) => {
+      return keyboardEvent.shiftKey === false
+    }
+  })
+  ```
+</ParamField>
+
+<ParamField path="enableOnFormTags" type="readonly FormTags[] | boolean" default="false">
+  Enable hotkeys on a list of form element tags. Can be a boolean to enable on all form tags, or an array of specific tags.
+  
+  <Expandable title="FormTags type">
+    ```typescript
+    type FormTags =
+      | 'input'
+      | 'textarea'
+      | 'select'
+      | 'INPUT'
+      | 'TEXTAREA'
+      | 'SELECT'
+      | 'searchbox'
+      | 'slider'
+      | 'spinbutton'
+      | 'menuitem'
+      | 'menuitemcheckbox'
+      | 'menuitemradio'
+      | 'option'
+      | 'radio'
+      | 'textbox'
+    ```
+  </Expandable>
+
+  ```tsx
+  // Enable on all form tags
+  useHotkeys('ctrl+s', handleSave, { enableOnFormTags: true })
+
+  // Enable on specific tags only
+  useHotkeys('ctrl+s', handleSave, {
+    enableOnFormTags: ['input', 'textarea']
+  })
+  ```
+</ParamField>
+
+<ParamField path="enableOnContentEditable" type="boolean" default="false">
+  Enable hotkeys on elements with the `contentEditable` attribute set to true.
+
+  ```tsx
+  useHotkeys('ctrl+b', handleBold, {
+    enableOnContentEditable: true
+  })
+  ```
+</ParamField>
+
+<ParamField path="ignoreEventWhen" type="(e: KeyboardEvent) => boolean" default="undefined">
+  A function to conditionally ignore events. Return `true` to ignore the event.
+
+  ```tsx
+  useHotkeys('enter', handleSubmit, {
+    ignoreEventWhen: (e) => e.target.value.length === 0
+  })
+  ```
+</ParamField>
+
+<ParamField path="splitKey" type="string" default="+">
+  Character used to split keys in hotkey combinations.
+
+  ```tsx
+  // Use default + separator
+  useHotkeys('ctrl+k', handleSearch)
+
+  // Use custom separator
+  useHotkeys('ctrl-k', handleSearch, { splitKey: '-' })
+  ```
+</ParamField>
+
+<ParamField path="delimiter" type="string" default=",">
+  Character used to separate different hotkeys when defining multiple hotkeys in a single string.
+
+  ```tsx
+  // Use default , delimiter
+  useHotkeys('ctrl+k, cmd+k', handleSearch)
+
+  // Use custom delimiter
+  useHotkeys('ctrl+k | cmd+k', handleSearch, { delimiter: '|' })
+  ```
+</ParamField>
+
+<ParamField path="scopes" type="Scopes" default="undefined">
+  Scope(s) in which the hotkey is active. Can be a single scope string or an array of scopes.
+  
+  <Expandable title="Scopes type">
+    ```typescript
+    type Scopes = string | readonly string[]
+    ```
+  </Expandable>
+
+  ```tsx
+  // Single scope
+  useHotkeys('ctrl+k', handleSearch, { scopes: 'search' })
+
+  // Multiple scopes
+  useHotkeys('esc', handleClose, { scopes: ['modal', 'dialog'] })
+  ```
+</ParamField>
+
+<ParamField path="keyup" type="boolean" default="undefined">
+  Trigger the callback on the `keyup` event instead of `keydown`.
+
+  ```tsx
+  useHotkeys('space', handleToggle, { keyup: true })
+  ```
+</ParamField>
+
+<ParamField path="keydown" type="boolean" default="true">
+  Trigger the callback on the `keydown` event. This is the default behavior.
+
+  ```tsx
+  useHotkeys('ctrl+s', handleSave, { keydown: true })
+  ```
+</ParamField>
+
+<ParamField path="preventDefault" type="Trigger" default="false">
+  Prevent the default browser behavior for the hotkey. Can be a boolean or a function.
+  
+  <Expandable title="Trigger type">
+    ```typescript
+    type Trigger = boolean | ((keyboardEvent: KeyboardEvent, hotkeysEvent: HotkeysEvent) => boolean)
+    ```
+  </Expandable>
+
+  ```tsx
+  // Always prevent default
+  useHotkeys('ctrl+s', handleSave, { preventDefault: true })
+
+  // Conditionally prevent default
+  useHotkeys('ctrl+k', handleSearch, {
+    preventDefault: (keyboardEvent, hotkeysEvent) => {
+      return hotkeysEvent.alt === false
+    }
+  })
+  ```
+</ParamField>
+
+<ParamField path="description" type="string" default="undefined">
+  A description of what the hotkey does. Useful for generating help menus or documentation.
+
+  ```tsx
+  useHotkeys('ctrl+k', handleSearch, {
+    description: 'Open search dialog'
+  })
+  ```
+</ParamField>
+
+<ParamField path="document" type="Document" default="undefined">
+  Listen to events on a specific document instead of the default window.
+
+  ```tsx
+  const iframeDoc = iframeRef.current?.contentDocument
+  
+  useHotkeys('ctrl+k', handleSearch, {
+    document: iframeDoc
+  })
+  ```
+</ParamField>
+
+<ParamField path="ignoreModifiers" type="boolean" default="false">
+  Ignore modifier keys (ctrl, alt, shift, meta) when matching hotkeys.
+
+  ```tsx
+  // Will match 'k' with or without modifiers
+  useHotkeys('k', handleKey, { ignoreModifiers: true })
+  ```
+</ParamField>
+
+<ParamField path="eventListenerOptions" type="EventListenerOptions" default="undefined">
+  Pass through options to the underlying `addEventListener` call.
+  
+  <Expandable title="EventListenerOptions type">
+    ```typescript
+    type EventListenerOptions =
+      | {
+          capture?: boolean
+          once?: boolean
+          passive?: boolean
+          signal?: AbortSignal
+        }
+      | boolean // useCapture
+    ```
+  </Expandable>
+
+  ```tsx
+  useHotkeys('ctrl+k', handleSearch, {
+    eventListenerOptions: {
+      capture: true,
+      passive: false
+    }
+  })
+  ```
+</ParamField>
+
+<ParamField path="useKey" type="boolean" default="false">
+  Listen to the produced key instead of the code. This is useful for non-US keyboards.
+
+  ```tsx
+  useHotkeys('z', handleUndo, { useKey: true })
+  ```
+</ParamField>
+
+<ParamField path="sequenceTimeoutMs" type="number" default="1000">
+  The timeout in milliseconds to wait for the next key to be pressed in a sequence.
+
+  ```tsx
+  useHotkeys('g>i', handleGoToInbox, {
+    sequenceTimeoutMs: 2000
+  })
+  ```
+</ParamField>
+
+<ParamField path="sequenceSplitKey" type="string" default=">">
+  The character used to split the sequence of keys.
+
+  ```tsx
+  // Use default > separator
+  useHotkeys('g>i', handleGoToInbox)
+
+  // Use custom separator
+  useHotkeys('g->i', handleGoToInbox, { sequenceSplitKey: '->' })
+  ```
+</ParamField>
+
+<ParamField path="metadata" type="Record<string, unknown>" default="undefined">
+  Custom metadata to store and retrieve with the hotkey. Useful for storing additional context.
+
+  ```tsx
+  useHotkeys('ctrl+k', handleSearch, {
+    metadata: {
+      category: 'navigation',
+      priority: 'high'
+    }
+  })
+  ```
+</ParamField>
+
+## Usage Examples
+
+### Basic Configuration
+
+```tsx
+import { useHotkeys } from 'react-hotkeys-hook'
+
+function SearchDialog() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  useHotkeys('ctrl+k', () => setIsOpen(true), {
+    preventDefault: true,
+    description: 'Open search dialog'
+  })
+
+  return <Dialog open={isOpen} />
+}
+```
+
+### Advanced Configuration
+
+```tsx
+import { useHotkeys } from 'react-hotkeys-hook'
+
+function Editor() {
+  const [content, setContent] = useState('')
+  const isDirty = useRef(false)
+
+  useHotkeys('ctrl+s', handleSave, {
+    enabled: isDirty.current,
+    preventDefault: true,
+    enableOnFormTags: ['textarea'],
+    description: 'Save document',
+    metadata: {
+      category: 'file',
+      action: 'save'
+    }
+  })
+
+  return <textarea value={content} onChange={(e) => {
+    setContent(e.target.value)
+    isDirty.current = true
+  }} />
+}
+```
+
+### Scoped Hotkeys
+
+```tsx
+import { useHotkeys } from 'react-hotkeys-hook'
+import { HotkeysProvider } from 'react-hotkeys-hook'
+
+function App() {
+  return (
+    <HotkeysProvider initiallyActiveScopes={['app']}>
+      <MainContent />
+      <Modal />
+    </HotkeysProvider>
+  )
+}
+
+function Modal() {
+  useHotkeys('esc', handleClose, {
+    scopes: 'modal',
+    description: 'Close modal'
+  })
+
+  return <div>Modal content</div>
+}
+```
+
+### Sequence Hotkeys
+
+```tsx
+import { useHotkeys } from 'react-hotkeys-hook'
+
+function Gmail() {
+  useHotkeys('g>i', () => navigate('/inbox'), {
+    description: 'Go to inbox',
+    sequenceTimeoutMs: 1500
+  })
+
+  useHotkeys('g>s', () => navigate('/starred'), {
+    description: 'Go to starred',
+    sequenceTimeoutMs: 1500
+  })
+
+  return <div>Gmail interface</div>
+}
+```

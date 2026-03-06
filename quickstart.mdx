@@ -1,80 +1,313 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick Start
+description: Get started with react-hotkeys-hook in minutes
 ---
 
-## Get started in three steps
+# Quick Start
 
-Get your documentation site running locally and make your first customization.
+This guide will help you get up and running with react-hotkeys-hook quickly. We'll cover the most common use cases with real examples.
 
-### Step 1: Set up your local environment
+## Basic Usage
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+The simplest way to use the hook is to pass a key combination and a callback function:
 
-### Step 2: Deploy your changes
+```jsx
+import { useHotkeys } from 'react-hotkeys-hook'
+import { useState } from 'react'
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+export const Counter = () => {
+  const [count, setCount] = useState(0)
+  
+  useHotkeys('ctrl+k', () => setCount(count + 1), [count])
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+  return (
+    <p>
+      Pressed {count} times.
+    </p>
+  )
+}
+```
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  Notice the dependency array `[count]` at the end - just like `useCallback`, you need to include any variables from your component that the callback uses.
 </Note>
+
+## Key Combinations
+
+### Single Keys
+
+Listen to individual keys:
+
+```jsx
+useHotkeys('a', () => console.log('Pressed A'))
+useHotkeys('esc', () => console.log('Pressed Escape'))
+useHotkeys('space', () => console.log('Pressed Space'))
+```
+
+### Modifier Keys
+
+Combine keys with modifiers like `ctrl`, `shift`, `alt`, and `meta`:
+
+```jsx
+useHotkeys('ctrl+s', () => console.log('Save'))
+useHotkeys('meta+shift+a', () => console.log('Select all (Mac)'))
+useHotkeys('alt+b', () => console.log('Bold'))
+```
+
+<Tip>
+  Use `mod` instead of `meta` or `ctrl` to automatically use Cmd on Mac and Ctrl on Windows/Linux:
+  ```jsx
+  useHotkeys('mod+s', () => console.log('Save')) // Cmd+S on Mac, Ctrl+S elsewhere
+  ```
+</Tip>
+
+### Multiple Hotkeys
+
+Listen to multiple key combinations with the same callback:
+
+```jsx
+// Using an array
+useHotkeys(['ctrl+k', 'ctrl+p'], () => console.log('Command palette'))
+
+// Or using a comma-separated string
+useHotkeys('ctrl+k, ctrl+p', () => console.log('Command palette'))
+```
+
+### Key Sequences
+
+Create Vim-style key sequences:
+
+```jsx
+useHotkeys('y>e>e>t', () => console.log('Yeet!'))
+```
+
+<Note>
+  Sequences use `>` by default to separate keys. You have 1000ms between keypresses before the sequence resets.
+</Note>
+
+## Working with Options
+
+The hook accepts an options object to customize behavior:
+
+### Prevent Default Behavior
+
+Prevent the browser's default action for a key combination:
+
+```jsx
+useHotkeys('meta+s', () => {
+  console.log('Saving...')
+  // Your save logic here
+}, { preventDefault: true })
+```
+
+### Enable on Form Fields
+
+By default, hotkeys are disabled when typing in input fields. Enable them if needed:
+
+```jsx
+// Enable on all form fields
+useHotkeys('ctrl+enter', () => console.log('Submit'), { enableOnFormTags: true })
+
+// Enable only on specific form tags
+useHotkeys('ctrl+enter', () => console.log('Submit'), { 
+  enableOnFormTags: ['textarea'] 
+})
+```
+
+### Key Up vs Key Down
+
+```jsx
+// Trigger on key release instead of key press
+useHotkeys('shift', () => console.log('Shift released'), { keyup: true })
+
+// Trigger on both key down and key up
+useHotkeys('a', () => console.log('Key event'), { 
+  keyup: true, 
+  keydown: true 
+})
+```
+
+### Conditional Enabling
+
+Enable or disable hotkeys based on state:
+
+```jsx
+const [isEnabled, setIsEnabled] = useState(true)
+
+useHotkeys('ctrl+k', () => console.log('Triggered'), { 
+  enabled: isEnabled 
+})
+```
+
+## Focus Trapping
+
+Limit hotkeys to a specific element by using the returned ref:
+
+```tsx
+import { useHotkeys } from 'react-hotkeys-hook'
+import { useState } from 'react'
+
+export const FocusedCounter = () => {
+  const [count, setCount] = useState(0)
+  const ref = useHotkeys<HTMLDivElement>(
+    'ctrl+k', 
+    () => setCount(prevCount => prevCount + 1)
+  )
+
+  return (
+    <div ref={ref} tabIndex={-1} style={{ padding: '20px', border: '2px solid blue' }}>
+      Click here and press Ctrl+K. Count: {count}
+    </div>
+  )
+}
+```
+
+<Note>
+  The element must be focusable for this to work. Add `tabIndex={-1}` or `tabIndex={0}` to make an element focusable.
+</Note>
+
+## Using Scopes
+
+Scopes let you organize hotkeys and enable/disable groups of shortcuts:
+
+```jsx
+import { HotkeysProvider, useHotkeys, useHotkeysContext } from 'react-hotkeys-hook'
+import { useState } from 'react'
+
+function App() {
+  return (
+    <HotkeysProvider initiallyActiveScopes={['settings']}>
+      <SettingsPanel />
+    </HotkeysProvider>
+  )
+}
+
+function SettingsPanel() {
+  const [count, setCount] = useState(0)
+  const { toggleScope } = useHotkeysContext()
+  
+  // This hotkey only works when 'settings' scope is active
+  useHotkeys('ctrl+k', () => setCount(prevCount => prevCount + 1), { 
+    scopes: ['settings'] 
+  })
+
+  return (
+    <div>
+      <p>Pressed {count} times</p>
+      <button onClick={() => toggleScope('settings')}>
+        Toggle Settings Scope
+      </button>
+    </div>
+  )
+}
+```
+
+## Checking Pressed Keys
+
+Check if a key is currently being held down:
+
+```jsx
+import { isHotkeyPressed } from 'react-hotkeys-hook'
+
+function MyComponent() {
+  const handleClick = () => {
+    if (isHotkeyPressed('shift')) {
+      console.log('Shift-clicking!')
+    } else {
+      console.log('Normal click')
+    }
+  }
+  
+  return <button onClick={handleClick}>Click me</button>
+}
+```
+
+## Common Patterns
+
+### Command Palette
+
+```jsx
+import { useHotkeys } from 'react-hotkeys-hook'
+import { useState } from 'react'
+
+export const CommandPalette = () => {
+  const [isOpen, setIsOpen] = useState(false)
+  
+  useHotkeys('mod+k', () => setIsOpen(true), { preventDefault: true })
+  useHotkeys('esc', () => setIsOpen(false), { enabled: isOpen })
+  
+  if (!isOpen) return null
+  
+  return (
+    <div className="command-palette">
+      <input placeholder="Type a command..." autoFocus />
+    </div>
+  )
+}
+```
+
+### Keyboard Navigation
+
+```jsx
+import { useHotkeys } from 'react-hotkeys-hook'
+import { useState } from 'react'
+
+export const List = ({ items }) => {
+  const [selectedIndex, setSelectedIndex] = useState(0)
+  
+  useHotkeys('up', () => setSelectedIndex(i => Math.max(0, i - 1)))
+  useHotkeys('down', () => setSelectedIndex(i => Math.min(items.length - 1, i + 1)))
+  useHotkeys('enter', () => console.log('Selected:', items[selectedIndex]))
+  
+  return (
+    <ul>
+      {items.map((item, index) => (
+        <li 
+          key={index}
+          style={{ 
+            background: index === selectedIndex ? 'lightblue' : 'white' 
+          }}
+        >
+          {item}
+        </li>
+      ))}
+    </ul>
+  )
+}
+```
+
+### Form Submission
+
+```jsx
+import { useHotkeys } from 'react-hotkeys-hook'
+
+export const Form = () => {
+  const handleSubmit = () => {
+    console.log('Form submitted')
+  }
+  
+  useHotkeys('ctrl+enter', handleSubmit, { 
+    enableOnFormTags: ['textarea', 'input'] 
+  })
+  
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+      <textarea placeholder="Press Ctrl+Enter to submit" />
+      <button type="submit">Submit</button>
+    </form>
+  )
+}
+```
+
+## Next Steps
+
+Now that you understand the basics, explore the full API documentation to learn about all available options and advanced features:
+
+<CardGroup cols={2}>
+  <Card title="API Reference" icon="book" href="/api/use-hotkeys">
+    Complete API documentation for all hooks and utilities
+  </Card>
+  <Card title="Core Concepts" icon="lightbulb" href="/concepts/basic-usage">
+    Learn about scopes, sequences, and focus trapping
+  </Card>
+</CardGroup>

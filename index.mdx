@@ -1,97 +1,112 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "React Hotkeys Hook"
+description: "Declarative keyboard shortcut management for React applications"
 ---
 
-## Setting up
+<div style={{textAlign: 'center', padding: '3rem 0 2rem'}}>
+  <h1 style={{fontSize: '3rem', fontWeight: 700, marginBottom: '1rem', color: '#2e2e3a'}}>
+    React Hotkeys Hook
+  </h1>
+  <p style={{fontSize: '1.25rem', color: '#666', marginBottom: '2rem'}}>
+    The most powerful React hook for handling keyboard shortcuts in your components
+  </p>
+  <div style={{display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap'}}>
+    <a href="/quickstart" style={{
+      background: '#41cc5d',
+      color: 'white',
+      padding: '0.75rem 2rem',
+      borderRadius: '4px',
+      textDecoration: 'none',
+      fontWeight: 600,
+      display: 'inline-block'
+    }}>
+      Get Started
+    </a>
+    <a href="https://github.com/JohannesKlauss/react-hotkeys-hook" style={{
+      background: '#e6e6e6',
+      color: '#1a1a1a',
+      padding: '0.75rem 2rem',
+      borderRadius: '4px',
+      textDecoration: 'none',
+      fontWeight: 600,
+      display: 'inline-block'
+    }}>
+      View on GitHub
+    </a>
+  </div>
+</div>
 
-Get your documentation site up and running in minutes.
+## Why React Hotkeys Hook?
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+Build better user experiences with keyboard shortcuts that feel natural and responsive. React Hotkeys Hook provides a simple, declarative API for handling keyboard events in React applications.
 
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Declarative API" icon="code">
+    Use React hooks to define keyboard shortcuts directly in your components
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="TypeScript First" icon="shield">
+    Built with TypeScript for complete type safety and IntelliSense support
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Scoped Shortcuts" icon="layer-group">
+    Organize hotkeys with scopes to prevent conflicts and manage context
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Key Sequences" icon="keyboard">
+    Support for vim-style key sequences like 'g>g' for advanced workflows
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Quick Example
 
-Everything you need to create world-class documentation.
+Get started in seconds with a simple example:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+```tsx
+import { useHotkeys } from 'react-hotkeys-hook'
 
-## Need inspiration?
+function App() {
+  const [count, setCount] = useState(0)
+  
+  useHotkeys('ctrl+k', () => setCount(count + 1), [count])
+  
+  return <p>Pressed {count} times</p>
+}
+```
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+## Key Features
+
+<CardGroup cols={3}>
+  <Card title="Form Tag Support" icon="input-text">
+    Granular control over hotkeys in input fields and forms
+  </Card>
+  <Card title="Focus Trapping" icon="bullseye">
+    Component-specific shortcuts that only trigger when focused
+  </Card>
+  <Card title="Modifier Keys" icon="command">
+    Full support for ctrl, shift, alt, meta, and the mod helper
+  </Card>
+  <Card title="Event Control" icon="ban">
+    Prevent default browser behavior for custom shortcuts
+  </Card>
+  <Card title="Lightweight" icon="feather">
+    Minimal bundle size with zero dependencies
+  </Card>
+  <Card title="React 16.8+" icon="react">
+    Works with modern React versions and hooks
+  </Card>
+</CardGroup>
+
+## Get Started
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install react-hotkeys-hook with your favorite package manager
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Build your first keyboard shortcut in under 5 minutes
+  </Card>
+  <Card title="API Reference" icon="book" href="/api/use-hotkeys">
+    Explore the complete API documentation
+  </Card>
+  <Card title="Examples" icon="code" href="/concepts/basic-usage">
+    Learn from real-world usage patterns
+  </Card>
+</CardGroup>

@@ -1,0 +1,334 @@
+---
+title: useHotkeysContext
+description: Access the HotkeysProvider context to control scopes and view active hotkeys
+---
+
+## Function Signature
+
+```typescript
+function useHotkeysContext(): HotkeysContextType
+```
+
+The `useHotkeysContext` hook provides access to the global hotkeys context, allowing you to view all registered hotkeys and control which scopes are active.
+
+## Returns
+
+<ResponseField name="context" type="HotkeysContextType">
+  An object containing the hotkeys context state and control functions.
+  
+  **Type definition:**
+  ```typescript
+  type HotkeysContextType = {
+    hotkeys: ReadonlyArray<Hotkey>
+    activeScopes: string[]
+    toggleScope: (scope: string) => void
+    enableScope: (scope: string) => void
+    disableScope: (scope: string) => void
+  }
+  ```
+</ResponseField>
+
+### Context Properties
+
+<ResponseField name="hotkeys" type="ReadonlyArray<Hotkey>">
+  Array of all currently registered hotkeys across the application.
+  
+  **Hotkey type definition:**
+  ```typescript
+  type Hotkey = KeyboardModifiers & {
+    keys?: readonly string[]
+    scopes?: Scopes
+    description?: string
+    isSequence?: boolean
+    hotkey: string
+    metadata?: Record<string, unknown>
+  }
+  
+  type KeyboardModifiers = {
+    alt?: boolean
+    ctrl?: boolean
+    meta?: boolean
+    shift?: boolean
+    mod?: boolean
+    useKey?: boolean
+  }
+  ```
+</ResponseField>
+
+<ResponseField name="activeScopes" type="string[]">
+  Array of currently active scope names. Hotkeys with matching scopes will be enabled.
+  
+  <Note>
+    The default scope is `['*']` which matches all hotkeys. An empty array means the provider is not set.
+  </Note>
+</ResponseField>
+
+<ResponseField name="enableScope" type="(scope: string) => void">
+  Function to enable a specific scope.
+  
+  **Behavior:**
+  - If the wildcard scope `'*'` is active, it will be replaced with the specified scope
+  - Otherwise, the scope is added to the active scopes array
+  - Duplicate scopes are automatically filtered
+</ResponseField>
+
+<ResponseField name="disableScope" type="(scope: string) => void">
+  Function to disable a specific scope. Removes the scope from the active scopes array.
+</ResponseField>
+
+<ResponseField name="toggleScope" type="(scope: string) => void">
+  Function to toggle a scope on or off.
+  
+  **Behavior:**
+  - If the scope is currently active, it will be disabled
+  - If the scope is not active, it will be enabled
+  - If the wildcard scope `'*'` is active, it will be replaced with the specified scope
+</ResponseField>
+
+## HotkeysProvider
+
+To use `useHotkeysContext`, your components must be wrapped in a `HotkeysProvider`.
+
+### Provider Props
+
+<ParamField path="initiallyActiveScopes" type="string[]" default="['*']">
+  Array of scope names that should be active when the provider mounts.
+  
+  The default value `['*']` enables all hotkeys regardless of their scope.
+</ParamField>
+
+<ParamField path="children" type="ReactNode" required>
+  React children to be wrapped by the provider.
+</ParamField>
+
+## Usage Examples
+
+### Basic Setup
+
+```tsx
+import { HotkeysProvider } from 'react-hotkeys-hook'
+
+function App() {
+  return (
+    <HotkeysProvider>
+      <YourApp />
+    </HotkeysProvider>
+  )
+}
+```
+
+### With Initial Scopes
+
+```tsx
+import { HotkeysProvider } from 'react-hotkeys-hook'
+
+function App() {
+  return (
+    <HotkeysProvider initiallyActiveScopes={['editor', 'global']}>
+      <YourApp />
+    </HotkeysProvider>
+  )
+}
+```
+
+### Viewing Active Hotkeys
+
+```tsx
+import { useHotkeysContext } from 'react-hotkeys-hook'
+
+function HotkeysList() {
+  const { hotkeys } = useHotkeysContext()
+
+  return (
+    <div>
+      <h2>Active Hotkeys</h2>
+      <ul>
+        {hotkeys.map((hotkey, index) => (
+          <li key={index}>
+            <strong>{hotkey.hotkey}</strong>
+            {hotkey.description && ` - ${hotkey.description}`}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+```
+
+### Controlling Scopes
+
+```tsx
+import { useHotkeysContext, useHotkeys } from 'react-hotkeys-hook'
+
+function Editor() {
+  const { activeScopes, enableScope, disableScope } = useHotkeysContext()
+
+  // This hotkey only works when 'editor' scope is active
+  useHotkeys('ctrl+s', () => save(), {
+    scopes: ['editor']
+  })
+
+  const startEditing = () => enableScope('editor')
+  const stopEditing = () => disableScope('editor')
+
+  return (
+    <div>
+      <button onClick={startEditing}>Start Editing</button>
+      <button onClick={stopEditing}>Stop Editing</button>
+      <p>Active scopes: {activeScopes.join(', ')}</p>
+    </div>
+  )
+}
+```
+
+### Toggling Scopes
+
+```tsx
+import { useHotkeysContext } from 'react-hotkeys-hook'
+
+function ScopeToggle({ scope, label }) {
+  const { activeScopes, toggleScope } = useHotkeysContext()
+  const isActive = activeScopes.includes(scope)
+
+  return (
+    <button onClick={() => toggleScope(scope)}>
+      {label}: {isActive ? 'ON' : 'OFF'}
+    </button>
+  )
+}
+
+function App() {
+  return (
+    <div>
+      <ScopeToggle scope="editor" label="Editor Mode" />
+      <ScopeToggle scope="viewer" label="Viewer Mode" />
+    </div>
+  )
+}
+```
+
+### Multiple Scopes Example
+
+```tsx
+import { HotkeysProvider, useHotkeys, useHotkeysContext } from 'react-hotkeys-hook'
+
+function App() {
+  return (
+    <HotkeysProvider initiallyActiveScopes={['global']}>
+      <Editor />
+    </HotkeysProvider>
+  )
+}
+
+function Editor() {
+  const { enableScope, disableScope } = useHotkeysContext()
+  const [mode, setMode] = useState('view')
+
+  // Global hotkeys (always active)
+  useHotkeys('ctrl+/', () => showHelp(), {
+    scopes: ['global']
+  })
+
+  // Edit mode hotkeys
+  useHotkeys('ctrl+s', () => save(), {
+    scopes: ['edit']
+  })
+
+  useHotkeys('ctrl+b', () => bold(), {
+    scopes: ['edit']
+  })
+
+  // View mode hotkeys
+  useHotkeys('j', () => scrollDown(), {
+    scopes: ['view']
+  })
+
+  useHotkeys('k', () => scrollUp(), {
+    scopes: ['view']
+  })
+
+  const enterEditMode = () => {
+    setMode('edit')
+    disableScope('view')
+    enableScope('edit')
+  }
+
+  const enterViewMode = () => {
+    setMode('view')
+    disableScope('edit')
+    enableScope('view')
+  }
+
+  return (
+    <div>
+      <button onClick={enterEditMode}>Edit</button>
+      <button onClick={enterViewMode}>View</button>
+      <p>Current mode: {mode}</p>
+    </div>
+  )
+}
+```
+
+### Building a Hotkey Help Menu
+
+```tsx
+import { useHotkeysContext } from 'react-hotkeys-hook'
+
+function HotkeyHelpMenu() {
+  const { hotkeys, activeScopes } = useHotkeysContext()
+
+  // Filter hotkeys by active scopes
+  const activeHotkeys = hotkeys.filter(
+    (hotkey) =>
+      !hotkey.scopes ||
+      hotkey.scopes.some((scope) => activeScopes.includes(scope)) ||
+      activeScopes.includes('*')
+  )
+
+  // Group by metadata category if available
+  const grouped = activeHotkeys.reduce((acc, hotkey) => {
+    const category = hotkey.metadata?.category || 'General'
+    if (!acc[category]) acc[category] = []
+    acc[category].push(hotkey)
+    return acc
+  }, {})
+
+  return (
+    <div className="hotkey-help">
+      <h2>Keyboard Shortcuts</h2>
+      {Object.entries(grouped).map(([category, hotkeys]) => (
+        <div key={category}>
+          <h3>{category}</h3>
+          <ul>
+            {hotkeys.map((hotkey, index) => (
+              <li key={index}>
+                <kbd>{hotkey.hotkey}</kbd>
+                <span>{hotkey.description || 'No description'}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+```
+
+## Important Notes
+
+<Warning>
+  The `useHotkeysContext` hook will return default empty values if used outside of a `HotkeysProvider`. The `activeScopes` array will be empty to indicate the provider is not set.
+</Warning>
+
+<Note>
+  Scopes are case-sensitive. Make sure to use consistent casing when defining and enabling scopes.
+</Note>
+
+<Note>
+  When multiple scopes are active, hotkeys that match ANY of the active scopes will be enabled. The wildcard scope `'*'` matches all hotkeys.
+</Note>
+
+## See Also
+
+- [useHotkeys](/api/use-hotkeys) - Main hook for binding keyboard shortcuts
+- [Scopes Concept](/concepts/scopes) - Learn more about organizing hotkeys with scopes
