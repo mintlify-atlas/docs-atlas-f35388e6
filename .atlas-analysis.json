@@ -1,0 +1,112 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "React Hotkeys Hook",
+  "projectDescription": "React hook for using keyboard shortcuts in components in a declarative way.",
+  "theme": "palm",
+  "primaryColor": "#41cc5d",
+  "lightColor": "#9ce8b4",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/basic-usage",
+              "concepts/scopes",
+              "concepts/key-sequences",
+              "concepts/focus-trapping"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/typescript",
+              "guides/disabling-hotkeys",
+              "guides/form-tags",
+              "guides/callback-dependencies",
+              "guides/advanced-patterns"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Hooks",
+            "pages": [
+              "api/use-hotkeys",
+              "api/use-hotkeys-context",
+              "api/use-record-hotkeys"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "api/hotkeys-provider"
+            ]
+          },
+          {
+            "group": "Utilities",
+            "pages": [
+              "api/is-hotkey-pressed"
+            ]
+          },
+          {
+            "group": "Types",
+            "pages": [
+              "api/options",
+              "api/types"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Migration",
+        "groups": [
+          {
+            "group": "Guides",
+            "pages": [
+              "migration/v5"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Declarative keyboard shortcut management with React hooks",
+    "Scoped hotkeys with HotkeysProvider for context-aware shortcuts",
+    "Key sequence support (e.g., 'g>g' for vim-style combinations)",
+    "Focus trapping for component-specific hotkeys",
+    "TypeScript support with full type definitions",
+    "Form tag handling with granular control",
+    "Modifier key support (ctrl, shift, alt, meta, mod)",
+    "Keyboard event prevention and customization"
+  ],
+  "publicApiSurface": [
+    "useHotkeys(keys, callback, options, deps)",
+    "HotkeysProvider",
+    "useHotkeysContext()",
+    "useRecordHotkeys()",
+    "isHotkeyPressed(keys, splitKey)",
+    "Options type",
+    "HotkeyCallback type",
+    "Keys type",
+    "Scopes type",
+    "HotkeysEvent type",
+    "Hotkey type",
+    "FormTags type"
+  ]
+}
